@@ -428,6 +428,7 @@ EOF
 // actually it is defined in fcntl.h usually.
 #endif
 
+#define pipe2 wwn_pipe2
 static inline int pipe2(int fds[2], int flags) {
     if (pipe(fds) != 0) return -1;
     if (flags & O_CLOEXEC) {

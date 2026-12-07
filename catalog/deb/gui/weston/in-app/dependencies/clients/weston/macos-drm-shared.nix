@@ -206,6 +206,7 @@ struct itimerspec {
 #define F_SEAL_WRITE 0x0008
 #endif
 
+#define pipe2 wwn_pipe2
 static inline int pipe2(int fds[2], int flags) {
     if (pipe(fds) != 0) return -1;
     if (flags & O_CLOEXEC) {

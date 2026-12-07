@@ -313,6 +313,7 @@ EOF
 #pragma clang diagnostic pop
 #include <fcntl.h>
 #ifdef __APPLE__
+#define pipe2 wwn_pipe2
 static inline int pipe2(int fds[2], int flags) {
     if (pipe(fds) != 0) return -1;
     if (flags & O_CLOEXEC) {

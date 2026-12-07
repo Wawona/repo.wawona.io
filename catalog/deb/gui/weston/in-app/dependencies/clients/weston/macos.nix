@@ -108,6 +108,7 @@ struct itimerspec {
 #define SOCK_CLOEXEC 0
 #define SOCK_NONBLOCK 0
 
+#define pipe2 wwn_pipe2
 static inline int pipe2(int fds[2], int flags) {
     if (pipe(fds) != 0) return -1;
     if (flags & O_CLOEXEC) {
