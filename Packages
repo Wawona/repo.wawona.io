@@ -12,20 +12,6 @@ Priority: optional
 Description: Rootless Hello
 Author: Alex Spaulding <aspauldingcode@gmail.com>
 
-Package: com.aspauldingcode.hello
-Version: 0.1.0
-Architecture: aarch64
-Maintainer: Alex Spaulding <aspauldingcode@gmail.com>
-Filename: debs/hello_0.1.0_aarch64.deb
-Size: 836
-MD5sum: 94cf54b45faf3beea5eed190fe1d855b
-SHA1: 573f74794521e863819f92da939d481ade7b072c
-SHA256: fed4805489dbe039ba1c4ddd42ba448d8784af416874475d9cdc2fd008166208
-Section: Utilities
-Priority: optional
-Description: Rootless Hello
-Author: Alex Spaulding <aspauldingcode@gmail.com>
-
 Package: com.aspauldingcode.wawona.modeb.demo
 Version: 26.9.2-36
 Architecture: iphoneos-arm64

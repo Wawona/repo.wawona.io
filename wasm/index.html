@@ -3,20 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wawona Runtime packages</title>
-    <meta http-equiv="refresh" content="0;url=/search/?channel=wasm">
-    <link rel="canonical" href="https://repo.wawona.io/search/?channel=wasm">
+    <title>Wasm catalog retired on this host</title>
+    <meta http-equiv="refresh" content="0;url=/search/">
+    <link rel="canonical" href="https://repo.wawona.io/search/">
     <meta name="robots" content="noindex">
     <script>
-        (function () {
-            var params = new URLSearchParams(location.search);
-            params.set("channel", "wasm");
-            location.replace("/search/" + (params.toString() ? "?" + params.toString() : "?channel=wasm"));
-        })();
+        location.replace("/search/");
     </script>
 </head>
 <body>
-    <p>The catalog moved to <a href="/search/?channel=wasm">/search/?channel=wasm</a>.
-    The wpm registry stays at <a href="/wasm/v1/index.json">/wasm/v1/index.json</a>.</p>
+    <p><strong>Wasm packages are not hosted on repo.wawona.io.</strong>
+    This host is the Sileo / jailbreak APT for Mode B Wawona, tweaks, and native Wayland clients.</p>
+    <p>Browse at <a href="/search/">/search/</a>. APT source:
+    <a href="/">https://repo.wawona.io/</a>.</p>
 </body>
 </html>

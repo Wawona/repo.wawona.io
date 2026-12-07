@@ -4,28 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wawona Sileo jailbreak packages</title>
-    <meta http-equiv="refresh" content="0;url=/search/?channel=deb">
-    <link rel="canonical" href="https://repo.wawona.io/search/?channel=deb">
+    <meta http-equiv="refresh" content="0;url=/search/">
+    <link rel="canonical" href="https://repo.wawona.io/search/">
     <meta name="robots" content="noindex">
     <script>
         (function () {
             var params = new URLSearchParams(location.search);
-            params.set("channel", "deb");
-            location.replace("/search/" + (params.toString() ? "?" + params.toString() : "?channel=deb"));
+            params.delete("channel");
+            params.delete("arch");
+            var q = params.toString();
+            location.replace("/search/" + (q ? "?" + q : ""));
         })();
     </script>
 </head>
 <body>
-    <p>Jailbreak debs for <strong>Sileo</strong>, then <strong>Irisin</strong>, then <strong>Zebra</strong>, then <strong>Cydia</strong>
-    (rootless and rootful) are listed at
-    <a href="/search/?channel=deb">/search/?channel=deb</a>. Filter architecture
-    <code>iphoneos-arm64</code> (rootless) or <code>iphoneos-arm</code> (rootful).
-    Irisin is iOS and iPadOS 16 or later: rootless and roothide
-    (<code>iphoneos-arm64e</code>). Cydia is last, for older jailbreaks such as iOS 13, and installs the rootful packages.</p>
-    <p>Sileo, Irisin, Zebra, and Cydia still use <a href="/">https://repo.wawona.io/</a> as the APT source.
-    Irisin can add it with <code>irisin://repository/add?url=https://repo.wawona.io/</code>.
-    That tree is not under <code>/jailbreak/</code>.</p>
-    <p><strong>Termux is not jailbreak.</strong> Sideloaded Android packages:
-    <a href="/termux/">/termux/</a>. Store <code>wpm</code> never reads this page.</p>
+    <p>Sileo packages for jailbroken iOS (Mode B Wawona, tweaks, native Wayland clients) are at
+    <a href="/search/">/search/</a>.</p>
+    <p>Add the APT source <a href="/">https://repo.wawona.io/</a> in Sileo (or another jailbreak APT client).
+    Architectures: rootless <code>iphoneos-arm64</code>, rootful <code>iphoneos-arm</code>, optional RootHide <code>iphoneos-arm64e</code>.</p>
+    <p>Not App Store. Not Termux. This host does not publish wasm packages.</p>
 </body>
 </html>

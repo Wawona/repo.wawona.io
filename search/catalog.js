@@ -75,11 +75,11 @@
         "iphoneos-arm64": "iphoneos-arm64 · iOS rootless",
         "iphoneos-arm": "iphoneos-arm · iOS rootful",
         "iphoneos-arm64e": "iphoneos-arm64e · iOS RootHide",
-        aarch64: "aarch64 · Termux Android sideload",
-        arm: "arm · Termux Android sideload",
     };
 
     const isIosJailbreakArch = (arch) => String(arch || "").startsWith("iphoneos-");
+    /* This host is Sileo / jailbreak iOS only. No wasm catalog. No Termux. */
+    const SILEO_ONLY = true;
 
     const fillChoices = (hostId, inputName, values, selected, labels) => {
         const host = document.getElementById(hostId);
@@ -97,8 +97,12 @@
     };
 
     const fillDebFilters = (selectedArch, selectedSection) => {
-        const archs = packages.filter((pkg) => pkg.channel === "deb").map((pkg) => pkg.architecture);
-        const sections = packages.filter((pkg) => pkg.channel === "deb").map((pkg) => pkg.section);
+        const archs = packages
+            .filter((pkg) => pkg.channel === "deb" && isIosJailbreakArch(pkg.architecture))
+            .map((pkg) => pkg.architecture);
+        const sections = packages
+            .filter((pkg) => pkg.channel === "deb" && isIosJailbreakArch(pkg.architecture))
+            .map((pkg) => pkg.section);
         fillChoices("arch-options", "arch", archs, selectedArch, ARCH_LABELS);
         fillChoices("section-options", "section", sections, selectedSection);
     };
@@ -279,14 +283,17 @@
 
     const readState = () => {
         const params = new URLSearchParams(window.location.search);
-        const channel = laneOf(params.get("channel") || "");
+        /* Force Sileo APT lane. Ignore legacy ?channel=wasm and Termux arch bookmarks. */
+        const channel = SILEO_ONLY ? "deb" : laneOf(params.get("channel") || "");
+        let arch = params.get("arch") || "";
+        if (SILEO_ONLY && arch && !isIosJailbreakArch(arch)) arch = "";
         return {
             query: params.get("query") || params.get("q") || "",
             show: normalizeShow(params.get("show") || "", channel),
             channel,
-            wasi: params.get("wasi") || "",
-            kind: params.get("kind") || "",
-            arch: params.get("arch") || "",
+            wasi: "",
+            kind: "",
+            arch,
             section: params.get("section") || "",
             sort: params.get("sort") || "relevance",
         };
@@ -328,84 +335,41 @@
         if (navChoose) navChoose.removeAttribute("aria-current");
         if (navWasm) navWasm.removeAttribute("aria-current");
         if (navDeb) navDeb.removeAttribute("aria-current");
-        if (!channel) {
-            document.title = "Choose a Wawona package catalog";
-            if (kickerEl) kickerEl.textContent = "Package catalogs";
-            if (pageTitle) pageTitle.textContent = "Two catalogs. Pick one.";
-            if (ledeEl) {
-                ledeEl.innerHTML =
-                    "Wasm for App Store / Play (<code>wpm</code>). Debs for jailbreak APT and Termux. Separate indexes. Never mixed.";
-            }
-            if (laneBanner) {
-                laneBanner.hidden = true;
-                laneBanner.textContent = "";
-            }
-            if (aboutLane) aboutLane.hidden = true;
-            if (aboutLaneBody) aboutLaneBody.textContent = "";
-            if (filterNote) filterNote.textContent = "";
-            if (filtersHint) filtersHint.textContent = "Lane, sort, architecture";
-            if (resultsTitle) resultsTitle.textContent = "Packages";
-            input.placeholder = "Search packages";
-            if (channelHidden) channelHidden.value = "";
-            if (navChoose) navChoose.setAttribute("aria-current", "page");
-            return;
-        }
-        if (channelHidden) channelHidden.value = channel;
-        if (channel === "wasm") {
-            document.title = "Wasm packages · repo.wawona.io";
-            if (resultsTitle) resultsTitle.textContent = "Wasm packages";
-            if (laneBanner) {
-                laneBanner.hidden = false;
-                laneBanner.className = "lane-banner lane-a";
-                laneBanner.textContent = "Mode A · WASI for wpm · App Store / Play";
-            }
-            if (aboutLane) aboutLane.hidden = false;
-            if (aboutLaneBody) {
-                aboutLaneBody.innerHTML =
-                    "Store-safe WASI bytecode. Install with <code>wpm install &lt;name&gt;</code>. Machine API: <a href=\"../wasm/v1/index.json\"><code>/wasm/v1</code></a>. Green/red dots are Hydra-style CI smokes (Wasmtime for P1/P2; Wasmer for WASIX). Summary: <a href=\"../wasm/v1/ci.json\"><code>/wasm/v1/ci.json</code></a>. App Store and Play binaries must never read APT, <code>/Packages</code>, or <code>.deb</code>. Sileo and Termux are a different catalog.";
-            }
-            if (filterNote) {
-                filterNote.innerHTML = "<code>wpm install &lt;name&gt;</code> · not APT";
-            }
-            if (filtersHint) filtersHint.textContent = "WASI · kind · sort";
-            input.placeholder = "Filter wasm packages";
-            if (navWasm) navWasm.setAttribute("aria-current", "page");
-            return;
-        }
-        document.title = "Deb packages · repo.wawona.io";
-        if (resultsTitle) resultsTitle.textContent = "Deb packages";
+        if (channelHidden) channelHidden.value = "deb";
+        document.title = "Sileo packages · repo.wawona.io";
+        if (resultsTitle) resultsTitle.textContent = "Sileo packages";
         if (laneBanner) {
             laneBanner.hidden = false;
             laneBanner.className = "lane-banner lane-b";
-            laneBanner.textContent = "APT · jailbreak iOS · Termux";
+            laneBanner.textContent = "Jailbreak APT · Mode B Wawona · tweaks · Wayland clients";
         }
         if (aboutLane) aboutLane.hidden = false;
         if (aboutLaneBody) {
             aboutLaneBody.innerHTML =
-                "Source: <code>https://repo.wawona.io/</code>. Jailbroken iOS and Termux share this APT root. Filter <code>iphoneos-*</code> vs <code>aarch64</code>. Termux is sideloaded Android (not jailbreak, not Play). Not <code>wpm</code>.";
+                "Source: <code>https://repo.wawona.io/</code>. Jailbroken iOS only. <strong>Wawona Mode B</strong> (Sileo <code>.deb</code> / TrollStore <code>.tipa</code>), Wawona tweaks, and native Wayland clients for Wawona on jailbreak. Rootless <code>iphoneos-arm64</code>, rootful <code>iphoneos-arm</code>, optional RootHide <code>iphoneos-arm64e</code>. Not App Store. Not Termux. Not wasm.";
         }
         if (filterNote) {
-            filterNote.innerHTML = "APT root · not <code>wpm</code>";
+            filterNote.innerHTML = "APT root · Sileo / Irisin / Zebra / Cydia";
         }
         if (filtersHint) filtersHint.textContent = "Arch · section · sort";
-        input.placeholder = "Filter deb packages";
+        input.placeholder = "Search Sileo packages";
         if (navDeb) navDeb.setAttribute("aria-current", "page");
+        void channel;
     };
 
     const applyControls = (state) => {
         input.value = state.query;
-        document.body.dataset.channel = state.channel || "choose";
-        applyLaneCopy(state.channel);
+        document.body.dataset.channel = "deb";
+        applyLaneCopy("deb");
         syncChooserLinks(state.query);
-        const choosing = !state.channel;
-        if (chooserEl) chooserEl.hidden = !choosing;
-        if (catalogMain) catalogMain.hidden = choosing;
-        for (const el of channelInputs) el.checked = el.value === state.channel;
+        if (chooserEl) chooserEl.hidden = true;
+        if (catalogMain) catalogMain.hidden = false;
+        for (const el of channelInputs) el.checked = el.value === "deb";
         for (const el of wasiInputs) el.checked = el.value === state.wasi;
         if (![...wasiInputs].some((el) => el.checked) && wasiInputs[0]) wasiInputs[0].checked = true;
         for (const el of kindInputs) el.checked = el.value === state.kind;
         if (![...kindInputs].some((el) => el.checked) && kindInputs[0]) kindInputs[0].checked = true;
-        if (state.channel === "deb") fillDebFilters(state.arch, state.section);
+        fillDebFilters(state.arch, state.section);
         for (const el of namedInputs("arch")) el.checked = el.value === state.arch;
         if (![...namedInputs("arch")].some((el) => el.checked) && namedInputs("arch")[0]) {
             namedInputs("arch")[0].checked = true;
@@ -451,6 +415,7 @@
         let groups = groupByKey(packages).filter((group) => {
             const pkg = group.latest;
             if (state.channel && pkg.channel !== state.channel) return false;
+            if (pkg.channel === "deb" && !isIosJailbreakArch(pkg.architecture)) return false;
             if (state.wasi && pkg.channel === "wasm" && String(pkg.wasi || "").toLowerCase() !== state.wasi) {
                 return false;
             }
@@ -571,16 +536,14 @@
       <div class="cmd"><code>permalink</code><button type="button" class="copy-btn" data-copy="${escapeHtml(link)}">Copy link</button></div>
     </div>
     <table class="meta">
-      ${metaRow("Catalog", isIosJailbreakArch(pkg.architecture)
-          ? "<code>deb</code> (iOS jailbreak APT, rootless/rootful. Not Termux. Not App Store.)"
-          : "<code>deb</code> (Termux Android sideload. Not jailbreak. Not Play.)")}
+      ${metaRow("Catalog", "<code>deb</code> (Sileo / iOS jailbreak APT. Rootless / rootful. Not App Store.)")}
       ${metaRow("Package", `<code>${escapeHtml(pkg.name)}</code>`)}
       ${metaRow("Version", versions)}
       ${metaRow("Architecture", escapeHtml(ARCH_LABELS[pkg.architecture] || pkg.architecture || ""))}
       ${metaRow("Section", escapeHtml(pkg.section || ""))}
       ${metaRow("Size", escapeHtml(pkg.size || ""))}
       ${metaRow("Maintainers", renderMaintainers(pkg))}
-      ${metaRow(isIosJailbreakArch(pkg.architecture) ? "Jailbreak APT" : "Termux apt source", `<a href="${escapeHtml(source)}">${escapeHtml(source)}</a>`)}
+      ${metaRow("Sileo APT", `<a href="${escapeHtml(source)}">${escapeHtml(source)}</a>`)}
       ${metaRow("SHA256", `<span class="digest mono">${escapeHtml(pkg.digest || "")}</span>`)}
       ${metaRow("Filename", blob ? `<a href="${escapeHtml(blob)}">${escapeHtml(pkg.filename)}</a>` : escapeHtml(pkg.filename || ""))}
     </table>
@@ -605,7 +568,7 @@
       <span class="chip">${escapeHtml(kind)}</span>
       ${pkg.license ? `<span class="chip">${escapeHtml(pkg.license)}</span>` : ""}`
                 : `
-      <span class="chip chip-mode-b">${isIosJailbreakArch(pkg.architecture) ? "iOS jailbreak" : "Termux · Android sideload"}</span>
+      <span class="chip chip-mode-b">iOS jailbreak · Sileo</span>
       <span class="chip">deb</span>
       <span class="chip">${escapeHtml(pkg.architecture || "deb")}</span>
       ${pkg.section ? `<span class="chip">${escapeHtml(pkg.section)}</span>` : ""}`;
@@ -657,32 +620,24 @@
     };
 
     const render = (state, replaceUrl) => {
+        if (SILEO_ONLY) state.channel = "deb";
         applyControls(state);
         if (replaceUrl) writeState(state, true);
-        if (!state.channel) {
-            packages = [];
-            loadedLane = "";
-            lastListSig = "";
-            if (statusEl) statusEl.textContent = "Pick a catalog. Wasm and APT debs are never listed together.";
-            if (resultsEl) resultsEl.replaceChildren();
-            return;
-        }
         const groups = filtered(state);
         const total = groupByKey(packages).length;
         if (!packages.length) {
-            statusEl.textContent = "This catalog loaded, but it lists no packages yet.";
+            statusEl.textContent = "Sileo catalog loaded, but it lists no packages yet.";
             resultsEl.replaceChildren();
             lastListSig = "";
             return;
         }
         if (!groups.length) {
             statusEl.textContent = `0 of ${total} packages match.`;
-            resultsEl.innerHTML = `<div class="empty">No packages match those filters in this catalog.</div>`;
+            resultsEl.innerHTML = `<div class="empty">No packages match those filters.</div>`;
             lastListSig = "";
             return;
         }
-        const lane = state.channel === "wasm" ? "Mode A wasm" : "APT debs";
-        statusEl.textContent = `${groups.length} of ${total} ${lane}${state.query ? ` matching "${state.query}"` : ""}.`;
+        statusEl.textContent = `${groups.length} of ${total} Sileo packages${state.query ? ` matching "${state.query}"` : ""}.`;
         const sig = listSignature(groups, state);
         if (sig === lastListSig && resultsEl.querySelector(".pkg")) {
             applyOpenOnly(state);
@@ -714,12 +669,7 @@
     form.addEventListener("submit", (event) => {
         event.preventDefault();
         const state = currentFilters();
-        if (!state.channel) {
-            syncChooserLinks(state.query);
-            writeState({ ...state, channel: "" }, false);
-            render(state, false);
-            return;
-        }
+        if (SILEO_ONLY) state.channel = "deb";
         writeState(state, false);
         render(state, false);
     });
@@ -729,11 +679,7 @@
         clearTimeout(typing);
         typing = setTimeout(() => {
             const state = currentFilters();
-            if (!state.channel) {
-                syncChooserLinks(state.query);
-                writeState({ ...state, channel: "" }, true);
-                return;
-            }
+            if (SILEO_ONLY) state.channel = "deb";
             render(state, true);
         }, 120);
     });
@@ -832,7 +778,7 @@
     };
 
     const ensureLane = async (channel) => {
-        const lane = laneOf(channel);
+        const lane = SILEO_ONLY ? "deb" : laneOf(channel);
         if (!lane) {
             packages = [];
             loadedLane = "";
@@ -842,40 +788,28 @@
         const token = (loadToken += 1);
         await loadPeople();
         if (lane === "wasm") {
-            const wasmRes = await fetch(WASM_INDEX, { cache: "no-cache" });
-            if (!wasmRes.ok) throw new Error(`${WASM_INDEX} HTTP ${wasmRes.status}`);
-            const index = await wasmRes.json();
-            if (token !== loadToken) return;
-            packages = (Array.isArray(index.packages) ? index.packages : []).map((pkg) => ({
-                ...pkg,
-                channel: "wasm",
-            }));
-        } else {
-            const packagesRes = await fetch(PACKAGES_URL, { cache: "no-cache" });
-            if (!packagesRes.ok) throw new Error(`${PACKAGES_URL} HTTP ${packagesRes.status}`);
-            if (token !== loadToken) return;
-            packages = parsePackages(await packagesRes.text());
+            throw new Error("wasm catalog retired on this host");
         }
+        const packagesRes = await fetch(PACKAGES_URL, { cache: "no-cache" });
+        if (!packagesRes.ok) throw new Error(`${PACKAGES_URL} HTTP ${packagesRes.status}`);
+        if (token !== loadToken) return;
+        packages = parsePackages(await packagesRes.text()).filter((pkg) =>
+            isIosJailbreakArch(pkg.architecture)
+        );
         loadedLane = lane;
         lastListSig = "";
     };
 
     const boot = async () => {
         const state = readState();
+        if (SILEO_ONLY) state.channel = "deb";
         applyControls(state);
-        if (!state.channel) {
-            render(state, false);
-            return;
-        }
         try {
-            await ensureLane(state.channel);
+            await ensureLane("deb");
             render(state, false);
         } catch (err) {
             statusEl.classList.add("error");
-            statusEl.textContent =
-                state.channel === "wasm"
-                    ? `Could not load /wasm/v1. wpm still uses that API. (${err.message})`
-                    : `Could not load /Packages. Jailbreak package managers still use the APT source. (${err.message})`;
+            statusEl.textContent = `Could not load /Packages. Sileo still uses https://repo.wawona.io/ as the APT source. (${err.message})`;
         }
     };
 

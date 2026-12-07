@@ -1,66 +1,51 @@
 ---
-description: repo.wawona.io dual channel /wasm/v1 (Mode A) vs APT root (Mode B); firewall
+description: repo.wawona.io is Sileo / jailbreak APT only. No wasm host. No Termux.
 alwaysApply: true
 ---
 
 # This repo: `repo.wawona.io`
 
-One host, **two channels**. Mixing indexes or auto-discovery across channels is
-a compliance bug.
+**One job:** Sileo / jailbroken iOS APT. Mode B Wawona, tweaks, and native
+Wayland clients that run with Wawona on jailbreak. TrollStore tipa packaging
+may also publish here. Not App Store. Not Termux. Not a wasm CDN.
 
 ```text
-/search/                 → humans: choose wasm or debs. Never a mixed list.
-/search/?channel=wasm    → humans: App Store / Play wasm only (store compliance)
-/search/?channel=deb     → humans: APT debs. Two audiences, never call Termux jailbreak.
-/wasm/v1/                → Mode A: WASI packages for Wawona Runtime (store-safe CDN data)
-/                        → APT (Packages + debs). Sileo, Irisin, Zebra, Cydia, and Termux use this URL.
-/jailbreak/              → iOS bookmark. Order: Sileo, Irisin, Zebra, Cydia. Not Termux.
-/termux/                 → Android Termux sideload bookmark. Not jailbreak. Not Play.
+/search/                 → humans: Sileo packages only (iphoneos-*)
+/                        → APT (Packages + debs). Sileo and other jailbreak APT clients
+/jailbreak/              → bookmark into /search/
+/deb/                    → bookmark into /search/
+/termux/                 → retired. Redirects to /search/
+/wasm/                   → retired as a catalog. Redirects to /search/
 ```
 
-Wasm ABI labels and the later Wasmer/WebC/wasinix registry are documented in
-`docs/wasm-abi.md`. WebC/wasinix is **planned**. `/wasm/v1` remains the live
-`wpm` machine API. P1 and WASIX recipes live in `catalog/wasm`.
-`Wawona/wasm-packages` and `Wawona/wasinix` are deleted. Do not recreate them.
-Do not claim WASIX ships, publish laptop-built blobs, or revive `nixpkgs2wasi`.
+Do not advertise `/wasm/v1` or Termux on this host. Leave legacy `wasm/v1`
+trees on disk only until a deliberate delete; humans and CTAs must not point
+there. Store `wpm` must not treat this host as its wasm registry.
 
-`/wasm/`, `/deb/`, `/jailbreak/`, and `/termux/` HTML redirect into `/search/`.
-Never redirect `/wasm/v1/` or `/Packages`. The website may link both catalogs.
-It must not show them as one results list. Store `wpm` must never see debs.
+Architectures in `Packages`:
 
-Deb APT audiences (same `Packages` file, split by Architecture):
+| Audience | Architecture | Notes |
+|----------|--------------|-------|
+| Rootless jailbreak | `iphoneos-arm64` | Default Sileo |
+| Rootful jailbreak | `iphoneos-arm` | Older / rootful |
+| RootHide (optional) | `iphoneos-arm64e` | When published |
 
-| Audience | Client | Architecture | Jailbreak? |
-|----------|--------|--------------|------------|
-| Jailbroken iOS | Any APT client for the repo | `iphoneos-arm64` rootless, `iphoneos-arm` rootful, `iphoneos-arm64e` RootHide | Yes |
-| Sideloaded Android | Termux `apt` | `aarch64` (and `arm`) | **No** |
+Never list `aarch64` / Termux rows in `Packages`.
 
 Do not rank iOS package managers in UI copy. They are interchangeable APT clients.
 
-## Hard firewall
-
-| Consumer | `/wasm/v1` | APT `/` (`Packages`) |
-|---|---|---|
-| App Store / Play / `wpm` in store builds | Yes | **Never** |
-| Jailbroken iOS APT clients | Optional | Yes |
-| Termux on sideloaded Android | Optional | Yes |
-| Website Mode B / sideload pages | Optional | Yes |
-
-`/jailbreak/` is an iOS APT bookmark onto `/search/?channel=deb`. It is **not**
-the APT tree and **not** Termux. Store `wpm` must never fetch it.
-
 ## Also publish (Mode B)
 
-- Auto-package **Wawona iOS Mode B IPA** for Sileo (distinct from App Store IPA).
-- Desktop / LockScreen / Swinging Bridge Mode B **tweaks** as `.deb`, not as
-  Wasm packages.
+- **Wawona iOS Mode B** for Sileo (`.deb`) and TrollStore (`.tipa`). Distinct
+  from App Store IPA.
+- Desktop / LockScreen / Swinging Bridge Mode B **tweaks** as `.deb`.
+- Optional Wayland software that runs natively with Wawona on jailbreak iOS.
 
 ## Never
 
-- One index listing both `.wasm` and `.deb`
-- Teach store `wpm` to probe `/jailbreak/`, `/termux/`, `/Packages`, or `.deb`
-- Call Termux debs jailbreak. Termux is sideloaded Android only. Not Play.
-- Claim Wawona Runtime needs Mode B to install packages (Runtime is Mode A only)
-- Lump Sileo and Termux as one jailbreak product
+- Host or advertise wasm / `wpm` packages on this domain
+- Termux / Android sideload instructions or `aarch64` APT rows
+- One mixed wasm+deb search results list
+- Call store / Play install paths from this APT tree
 
-See `wawona-product-map` and `Wawona/docs/wasm-package-manager.md`.
+See `wawona-product-map` and `wawona-ios-mode-b-channels`.

@@ -3,106 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Choose a Wawona package catalog</title>
-    <meta name="description" content="Two separate catalogs. Wasm for App Store and Play (wpm). Debs for jailbroken iOS APT clients and Termux on sideloaded Android. Never one mixed list.">
+    <title>Sileo packages · repo.wawona.io</title>
+    <meta name="description" content="Jailbreak APT for Wawona Mode B, tweaks, and native Wayland software on jailbroken iOS. Sileo and other APT clients. Not App Store. Not Termux.">
     <link rel="canonical" href="https://repo.wawona.io/search/">
-    <meta property="og:title" content="Wawona package catalogs">
-    <meta property="og:description" content="App Store / Play wasm is separate from jailbreak APT debs and Termux Android sideload debs.">
+    <meta property="og:title" content="Wawona Sileo packages">
+    <meta property="og:description" content="Mode B Wawona, tweaks, and Wayland clients for jailbroken iOS. APT only.">
     <meta property="og:url" content="https://repo.wawona.io/search/">
     <meta property="og:type" content="website">
     <link rel="icon" href="/favicon.ico?v=20261207-bridge" sizes="any">
     <link rel="icon" type="image/png" href="/favicon.png?v=20261207-bridge">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261207-bridge">
-    <link rel="search" type="application/opensearchdescription+xml" title="Wawona catalogs" href="opensearch.xml">
-    <link rel="search" type="application/opensearchdescription+xml" title="Wawona wasm" href="opensearch-wasm.xml">
-    <link rel="search" type="application/opensearchdescription+xml" title="Wawona debs" href="opensearch-deb.xml">
+    <link rel="search" type="application/opensearchdescription+xml" title="Wawona Sileo packages" href="opensearch-deb.xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="catalog.css">
 </head>
-<body data-channel="choose">
+<body data-channel="deb">
     <header class="chrome" id="chrome">
         <div class="chrome-inner">
             <div class="chrome-brand">
-                <a class="brand-link" href="./" aria-label="Wawona catalogs home">
+                <a class="brand-link" href="./" aria-label="Wawona Sileo packages">
                     <img src="../images/logo/wawona-mark-light.png" alt="" class="logo-img logo-light" width="28" height="28">
                     <img src="../images/logo/wawona-mark-dark.png" alt="" class="logo-img logo-dark" width="28" height="28">
                     <span class="brand-text">repo<span class="brand-dim">.wawona.io</span></span>
                 </a>
-                <nav class="top-nav" aria-label="Catalogs">
-                    <a href="./" id="nav-choose">Catalogs</a>
-                    <a href="./?channel=wasm" id="nav-wasm">Wasm</a>
-                    <a href="./?channel=deb" id="nav-deb">Debs</a>
-                    <a class="nav-extra" href="../">APT</a>
+                <nav class="top-nav" aria-label="Catalog">
+                    <a href="./" id="nav-deb" aria-current="page">Packages</a>
+                    <a class="nav-extra" href="../">Add source</a>
                     <a class="nav-extra" href="https://wawona.io">wawona.io</a>
                 </nav>
             </div>
 
             <form id="search-form" class="search-form" role="search" action="./" method="get">
-                <input type="hidden" name="channel" id="channel-hidden" value="">
+                <input type="hidden" name="channel" id="channel-hidden" value="deb">
                 <label class="sr-only" for="q">Search packages</label>
                 <div class="search-box">
                     <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
                         <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
                         <path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
                     </svg>
-                    <input id="q" name="query" type="search" placeholder="Search packages" autocomplete="off" spellcheck="false" enterkeyhint="search">
+                    <input id="q" name="query" type="search" placeholder="Search Sileo packages" autocomplete="off" spellcheck="false" enterkeyhint="search">
                 </div>
                 <button type="submit" class="btn-search">Search</button>
             </form>
         </div>
     </header>
 
-    <section id="chooser" class="chooser-page" aria-label="Pick a catalog">
-        <div class="chooser-intro">
-            <p class="kicker" id="kicker">Package catalogs</p>
-            <h1 id="page-title">Two catalogs. Pick one.</h1>
-            <p class="lede" id="lede">
-                Wasm for App Store / Play (<code>wpm</code>). Debs for jailbreak APT and Termux.
-                Separate indexes. Never mixed.
-            </p>
-        </div>
-        <div class="chooser-doors">
-            <a class="door door-wasm" id="door-wasm" href="./?channel=wasm">
-                <p class="door-kicker">Mode A</p>
-                <h2>Wasm</h2>
-                <p>WASI packages for <code>wpm</code>. Store-safe. API: <code>/wasm/v1</code>.</p>
-            </a>
-            <a class="door door-deb" id="door-deb" href="./?channel=deb">
-                <p class="door-kicker">APT</p>
-                <h2>Debs</h2>
-                <p>Jailbreak APT clients and Termux. Same APT root. Not <code>wpm</code>.</p>
-            </a>
-        </div>
-    </section>
+    <p class="lane-banner lane-b" id="lane-banner">Jailbreak APT · Mode B Wawona · tweaks · Wayland clients</p>
 
-    <p class="lane-banner" id="lane-banner" hidden></p>
-
-    <main class="layout" id="catalog-main" hidden>
+    <main class="layout" id="catalog-main">
         <details class="filters-drawer" id="filters-drawer">
             <summary class="filters-summary">
                 <span>Filters</span>
-                <span class="filters-summary-hint" id="filters-hint">Lane, sort, architecture</span>
+                <span class="filters-summary-hint" id="filters-hint">Arch · section · sort</span>
             </summary>
             <aside class="filters" aria-label="Filters">
-                <fieldset>
-                    <legend>Lane</legend>
-                    <label><input type="radio" name="channel" value="wasm"> Wasm (App Store / Play)</label>
-                    <label><input type="radio" name="channel" value="deb"> Debs (jailbreak APT / Termux)</label>
-                </fieldset>
-                <fieldset class="wasm-only">
-                    <legend>WASI</legend>
-                    <label><input type="radio" name="wasi" value="" checked> All</label>
-                    <label><input type="radio" name="wasi" value="p1"> Preview 1</label>
-                    <label><input type="radio" name="wasi" value="p2"> Preview 2</label>
-                </fieldset>
-                <fieldset class="wasm-only">
-                    <legend>Kind</legend>
-                    <label><input type="radio" name="kind" value="" checked> All</label>
-                    <label><input type="radio" name="kind" value="cli"> CLI</label>
-                    <label><input type="radio" name="kind" value="wayland"> Wayland</label>
-                </fieldset>
                 <fieldset class="deb-only">
                     <legend>Architecture</legend>
                     <div id="arch-options">
@@ -121,28 +77,32 @@
                     <label><input type="radio" name="sort" value="name"> Name</label>
                     <label><input type="radio" name="sort" value="version"> Version</label>
                 </fieldset>
-                <p class="filter-note" id="filter-note"></p>
+                <p class="filter-note" id="filter-note">APT root · Sileo / Irisin / Zebra / Cydia</p>
             </aside>
         </details>
 
         <section class="results" aria-live="polite">
             <div class="results-toolbar">
-                <h1 class="results-title" id="results-title">Packages</h1>
+                <h1 class="results-title" id="results-title">Sileo packages</h1>
                 <div id="status" class="status">Loading…</div>
             </div>
             <div id="results"></div>
         </section>
     </main>
 
-    <details class="about-lane" id="about-lane" hidden>
+    <details class="about-lane" id="about-lane">
         <summary>About this catalog</summary>
-        <div class="about-lane-body" id="about-lane-body"></div>
+        <div class="about-lane-body" id="about-lane-body">
+            Source: <code>https://repo.wawona.io/</code>. Jailbroken iOS only.
+            <strong>Wawona Mode B</strong> (Sileo <code>.deb</code> and TrollStore <code>.tipa</code>),
+            Wawona tweaks, and native Wayland clients that run with Wawona on jailbroken iOS.
+            Rootless <code>iphoneos-arm64</code>, rootful <code>iphoneos-arm</code>, optional RootHide
+            <code>iphoneos-arm64e</code>. Not App Store. Not Termux. Not wasm.
+        </div>
     </details>
 
     <footer class="site-footer">
         <p>
-            <a href="../wasm/v1/index.json"><code>/wasm/v1</code></a>
-            ·
             <a href="../Packages"><code>/Packages</code></a>
             ·
             <a href="https://github.com/Wawona/repo.wawona.io">source</a>

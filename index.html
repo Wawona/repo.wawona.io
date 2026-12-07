@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wawona Repo | wasm and APT catalogs</title>
+    <title>Wawona Repo | Sileo jailbreak packages</title>
     <link rel="icon" href="/favicon.ico?v=20261207-bridge" sizes="any">
     <link rel="icon" type="image/png" href="/favicon.png?v=20261207-bridge">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261207-bridge">
@@ -550,10 +550,10 @@
             <img src="images/logo/wawona-mark-dark.png" alt="Wawona Logo" class="logo-img logo-dark" width="64" height="64">
             <div class="logo">Wawona</div>
         </div>
-        <h1>System Utilities Repo</h1>
-        <p>Wawona is a high-performance Wayland compositor for iOS, macOS, and Android. This repository supports <b>iOS
-                13.0 - 26.0+</b> (Rootless/RootHide) and <b>Android (Termux)</b>, providing specialized software and
-            native Wayland utilities.</p>
+        <h1>Sileo jailbreak repo</h1>
+        <p>APT packages for <b>jailbroken iOS / iPadOS</b> (13.0 - 26.0+, rootless / rootful / RootHide):
+            <b>Wawona Mode B</b> (Sileo <code>.deb</code> / TrollStore <code>.tipa</code>), Wawona tweaks, and
+            native Wayland clients that run with Wawona on jailbreak. Not App Store. Not Termux. Not wasm.</p>
 
         <div class="card-search">
             <a class="btn btn-secondary" href="search/">
@@ -610,24 +610,22 @@
                     <div class="summary-content">
                         <div class="summary-icons">
                             <a id="cli-link-newterm" href="https://github.com/hbang/NewTerm" target="_blank" title="NewTerm on GitHub"><img src="images/logo/newterm.png" alt="NewTerm"></a>
-                            <a id="cli-link-termux" href="https://github.com/termux/termux-app#github" target="_blank" title="Termux on GitHub"><img src="images/logo/termux.png" alt="Termux"></a>
                         </div>
                         <span id="cli-title">CLI Setup</span>
                     </div>
                 </summary>
                 <div class="manual-section">
                     <p id="cli-description" style="font-size: 0.85rem; margin-bottom: 20px; text-align: left;">
-                        The CLI setup is identical for both platforms. On <strong>iOS</strong>, use <a href="https://github.com/hbang/NewTerm" target="_blank" style="color: var(--accent); text-decoration: underline;">NewTerm</a>. On <strong>Android</strong>, use <a href="https://github.com/termux/termux-app#github" target="_blank" style="color: var(--accent); text-decoration: underline;">Termux</a>.
+                        On <strong>jailbroken iOS</strong>, use <a href="https://github.com/hbang/NewTerm" target="_blank" style="color: var(--accent); text-decoration: underline;">NewTerm</a> (or another jailbreak shell) to manage APT sources.
                     </p>
                     
                     <div class="method-box">
-                        <p><strong>Option B: Manual Editor</strong></p>
-                        <p id="cli-editor-hint" style="font-size: 0.8rem; opacity: 0.8;">Run <code>sudo apt edit-sources</code> (iOS) or <code>apt edit-sources</code> (Android) and add:</p>
+                        <p><strong>Option A: Manual Editor</strong></p>
+                        <p id="cli-editor-hint" style="font-size: 0.8rem; opacity: 0.8;">Run <code>sudo apt edit-sources</code> and add:</p>
                         <div class="url-box" style="font-size: 0.75rem;">
-                            <span id="cli-editor">deb https://repo.wawona.io/ stable main</span>
+                            <span id="cli-editor">deb [trusted=yes] https://repo.wawona.io/ ./</span>
                             <button class="copy-btn" onclick="copyText('cli-editor', 1)">COPY</button>
                         </div>
-                        <p id="cli-termux-hint" style="font-size: 0.7rem; opacity: 0.6; margin-top: 8px; display: none;">Note: In the editor, paste at the bottom. Press <b>Ctrl+O</b>, <b>Enter</b> to save, and <b>Ctrl+X</b> to exit.</p>
                     </div>
 
                     <div class="method-box" style="margin-top: 15px;">
@@ -657,11 +655,9 @@
             </div>
             <div class="footer-column">
                 <h3>Distribution</h3>
-                <a href="https://repo.wawona.io">APT repo</a>
-                <a href="https://repo.wawona.io/search/">Choose catalog</a>
-                <a href="https://repo.wawona.io/search/?channel=wasm">Mode A wasm (wpm)</a>
-                <a href="https://repo.wawona.io/search/?channel=deb">Jailbreak debs</a>
-                <a href="https://repo.wawona.io/termux/">Termux Android debs</a>
+                <a href="https://repo.wawona.io">Sileo APT</a>
+                <a href="https://repo.wawona.io/search/">Search packages</a>
+                <a href="https://repo.wawona.io/jailbreak/">Jailbreak bookmark</a>
                 <a href="https://github.com/Wawona/repo.wawona.io" target="_blank" style="font-size: 0.75rem; opacity: 0.8;">Visit Source Code</a>
             </div>
         </div>
@@ -669,13 +665,10 @@
             &copy; 2025-<span id="current-year"></span> Wawona Project. Licensed under MIT.<br>
             Designed for high-performance Wayland delivery.<br>
             <span style="font-size: 0.75rem; opacity: 0.85; display: inline-block; margin-top: 0.75rem;">
-                This page is the jailbreak APT source. <strong>Sileo</strong>, <strong>Irisin</strong>, <strong>Zebra</strong>, and <strong>Cydia</strong> all use it. Cydia is for older jailbreaks such as iOS 13.
-                Sideloaded Android uses <strong>Termux</strong> apt (not jailbreak, not Play):
-                <a href="termux/" style="color: var(--accent);">/termux/</a>.
-                App Store / Play Runtime packages
-                are WASI modules from <a href="search/?channel=wasm" style="color: var(--accent);">/search/?channel=wasm</a>
-                via <strong>wpm</strong> (<a href="wasm/v1/" style="color: var(--accent);">/wasm/v1</a>).
-                Store binaries never use this APT tree.
+                This host is the <strong>Sileo / jailbreak</strong> APT for Mode B Wawona, tweaks, and native Wayland clients.
+                Add <code>https://repo.wawona.io/</code> in Sileo (or another jailbreak APT client). Browse
+                <a href="search/" style="color: var(--accent);">/search/</a>.
+                Not Termux. Not wasm. Store / Play binaries never use this tree.
             </span>
         </div>
     </footer>
@@ -699,7 +692,6 @@
             const recomContainer = document.getElementById('recom-container');
             const cliEditor = document.getElementById('cli-editor');
             const cliEditorHint = document.getElementById('cli-editor-hint');
-            const cliTermuxHint = document.getElementById('cli-termux-hint');
 
             guiSection.style.display = 'block';
             guiSection.open = true;
@@ -707,12 +699,11 @@
             cliSection.open = true;
             
             guiTitle.innerHTML = 'iOS Setup';
-            cliTitle.innerHTML = 'iOS / Android CLI Setup';
+            cliTitle.innerHTML = 'iOS CLI Setup';
             
-            cliDesc.innerHTML = 'The CLI setup is identical for both platforms. On <strong>iOS</strong>, use <a href="https://github.com/hbang/NewTerm" target="_blank" style="color: var(--accent); text-decoration: underline;">NewTerm</a>. On <strong>Android</strong>, use <a href="https://github.com/termux/termux-app#github" target="_blank" style="color: var(--accent); text-decoration: underline;">Termux</a>.';
-            cliEditor.innerText = 'deb https://repo.wawona.io/ ./';
-            cliEditorHint.innerHTML = 'Run <code>sudo apt edit-sources</code> (iOS) or <code>apt edit-sources</code> (Android) and add:';
-            if (cliTermuxHint) cliTermuxHint.style.display = 'none';
+            cliDesc.innerHTML = 'On <strong>jailbroken iOS</strong>, use <a href="https://github.com/hbang/NewTerm" target="_blank" style="color: var(--accent); text-decoration: underline;">NewTerm</a> to manage APT sources.';
+            cliEditor.innerText = 'deb [trusted=yes] https://repo.wawona.io/ ./';
+            cliEditorHint.innerHTML = 'Run <code>sudo apt edit-sources</code> and add:';
 
             guiSection.classList.remove('recommended');
             cliSection.classList.remove('recommended');
@@ -723,57 +714,35 @@
         function detectOS() {
             const ua = navigator.userAgent.toLowerCase();
             const ios = /iphone|ipad|ipod/.test(ua);
-            const android = /android/.test(ua);
             
             const guiSection = document.getElementById('ios-gui-section');
             const cliSection = document.getElementById('cli-section');
             
             const cliTitle = document.getElementById('cli-title');
             const guiTitle = document.getElementById('ios-gui-title');
-            const cliNewTerm = document.getElementById('cli-link-newterm');
-            const cliTermux = document.getElementById('cli-link-termux');
             const cliDesc = document.getElementById('cli-description');
             const recomContainer = document.getElementById('recom-container');
             const cliEditor = document.getElementById('cli-editor');
             const cliEditorHint = document.getElementById('cli-editor-hint');
-            const cliTermuxHint = document.getElementById('cli-termux-hint');
 
-            // Reset recommendations
             guiSection.classList.remove('recommended');
             cliSection.classList.remove('recommended');
 
+            guiSection.style.display = 'block';
+            cliSection.style.display = 'block';
+            cliTitle.innerText = 'iOS CLI Setup';
+            cliDesc.innerHTML = 'On <strong>jailbroken iOS</strong>, use <a href="https://github.com/hbang/NewTerm" target="_blank" style="color: var(--accent); text-decoration: underline;">NewTerm</a> to manage APT sources.';
+            cliEditor.innerText = 'deb [trusted=yes] https://repo.wawona.io/ ./';
+            cliEditorHint.innerHTML = 'Run <code>sudo apt edit-sources</code> and add to the file:';
+
             if (ios) {
-                // iOS Experience
-                guiSection.style.display = 'block';
                 guiSection.open = true;
                 guiSection.classList.add('recommended');
                 guiTitle.innerHTML = 'iOS Setup <span class="recommended-badge">(recommended)</span>';
-                cliTitle.innerText = 'iOS CLI Setup';
-                if (cliTermux) cliTermux.style.display = 'none';
-                cliDesc.innerHTML = 'On <strong>iOS</strong>, use <a href="https://github.com/hbang/NewTerm" target="_blank" style="color: var(--accent); text-decoration: underline;">NewTerm</a> to manage your wayland utilities.';
-                cliEditor.innerText = 'deb [trusted=yes] https://repo.wawona.io/ ./';
-                cliEditorHint.innerHTML = 'Run <code>sudo apt edit-sources</code> and add to the file:';
-                if (cliTermuxHint) cliTermuxHint.style.display = 'none';
-            } else if (android) {
-                // Android Experience
-                cliSection.open = true;
-                cliSection.classList.add('recommended');
-                cliTitle.innerHTML = 'Android Setup <span class="recommended-badge">(recommended)</span>';
-                if (cliNewTerm) cliNewTerm.style.display = 'none';
-                cliDesc.innerHTML = 'On <strong>Android</strong>, use <a href="https://github.com/termux/termux-app#github" target="_blank" style="color: var(--accent); text-decoration: underline;">Termux</a> to manage your wayland utilities.';
-                cliEditor.innerText = 'deb [trusted=yes] https://repo.wawona.io/ ./';
-                cliEditorHint.innerHTML = 'Run <code>apt edit-sources</code> and add to the file:';
-                if (cliTermuxHint) cliTermuxHint.style.display = 'block';
-
-                // Hide iOS-specific elements
-                if (guiSection) guiSection.style.display = 'none';
             } else {
-                // Desktop/Generic Experience
-                guiSection.style.display = 'block';
                 guiSection.open = true;
                 cliSection.open = true;
-                cliTitle.innerText = 'iOS / Android CLI Setup';
-                if (recomContainer) recomContainer.innerHTML = 'Showing all setup options.';
+                if (recomContainer) recomContainer.innerHTML = 'Jailbroken iOS only. Showing Sileo and CLI setup.';
             }
         }
 

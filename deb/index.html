@@ -3,24 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wawona deb packages</title>
-    <meta http-equiv="refresh" content="0;url=/search/?channel=deb">
-    <link rel="canonical" href="https://repo.wawona.io/search/?channel=deb">
+    <title>Wawona Sileo packages</title>
+    <meta http-equiv="refresh" content="0;url=/search/">
+    <link rel="canonical" href="https://repo.wawona.io/search/">
     <meta name="robots" content="noindex">
     <script>
         (function () {
             var params = new URLSearchParams(location.search);
-            params.set("channel", "deb");
-            location.replace("/search/" + (params.toString() ? "?" + params.toString() : "?channel=deb"));
+            params.delete("channel");
+            var q = params.toString();
+            location.replace("/search/" + (q ? "?" + q : ""));
         })();
     </script>
 </head>
 <body>
-    <p>The deb catalog is at <a href="/search/?channel=deb">/search/?channel=deb</a>.
-    APT source for both audiences: <a href="/">https://repo.wawona.io/</a>.</p>
-    <p><strong>Sileo</strong>, then <strong>Irisin</strong>, then <strong>Zebra</strong>, then <strong>Cydia</strong> on jailbroken iOS (rootless and rootful; Irisin is rootless and roothide on iOS 16 or later; Cydia is for older jailbreaks such as iOS 13):
-    <a href="/jailbreak/">/jailbreak/</a>.</p>
-    <p><strong>Termux</strong> on sideloaded Android (not jailbreak, not Play):
-    <a href="/termux/">/termux/</a>.</p>
+    <p>Sileo catalog: <a href="/search/">/search/</a>.</p>
+    <p>APT source: <a href="/">https://repo.wawona.io/</a>.
+    Jailbroken iOS only (Mode B Wawona, tweaks, native Wayland clients). Not Termux. Not wasm.</p>
 </body>
 </html>

@@ -10,22 +10,19 @@ New incident or "never do X": write it into a skill in the **same** change
 
 ## Product boundaries
 
-Dual channel `/wasm/v1` vs APT at repo root. Humans pick a catalog at `/search/`
-(wasm for App Store / Play, or APT debs). Debs have two audiences: **Sileo** on
-jailbroken iOS (rootless and rootful), and **Termux** on sideloaded Android
-(not jailbreak, not Play). `/jailbreak/` is the Sileo bookmark. `/termux/` is
-the Termux bookmark. APT stays at `https://repo.wawona.io/`.
+**Sileo / jailbreak only.** `/search/` lists `iphoneos-*` packages: Mode B
+Wawona, tweaks, and native Wayland clients for jailbroken iOS. APT source is
+`https://repo.wawona.io/`. `/jailbreak/` and `/deb/` bookmark into `/search/`.
+`/termux/` and `/wasm/` are retired redirects. This host does **not** publish
+wasm for `wpm` and does **not** support Termux.
 See `.cursor/rules/repo-wawona-io-channels.mdc` and skill
 `repo-wawona-io-catalogs`.
 
-Every wasm package and every `.deb` needs GitHub-queryable maintainers.
+Every `.deb` needs GitHub-queryable maintainers.
 See `.cursor/rules/repo-wawona-io-maintainers.mdc` and
 `python3 scripts/check-packages.py` (add `--offline` for flake checks).
 
 Ports: `.cursor/rules/repo-wawona-io-ports.mdc`. Upstream name and version;
 `homepage` + `source` on every package. Never invent `0.1.0` for a new port.
-Never blanket-link to `wawona.io/docs/wasm/`. Stubs are not ports.
-Build lanes: skill/rule `wawona-wasm-cli-ports` (store P1 =
-`wasm-packages`; nixpkgs→WASIX = `wasinix`). Never revive `nixpkgs2wasi`.
 
 Canonical Wawona docs: https://github.com/Wawona/Wawona/blob/development/docs/mode-a-b.md
