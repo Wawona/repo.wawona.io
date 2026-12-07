@@ -3,10 +3,10 @@ name: Pages
 on:
   push:
     # development: bot auto-publish from wasm-packages lands here and must go live.
-    # main: keep for promote/release deploys if used.
-    # Environment github-pages must list both branches under deployment
+    # master: release/promote deploys.
+    # Environment github-pages must list development and master under deployment
     # branch policies (Settings → Environments → github-pages).
-    branches: [development, main]
+    branches: [development, master]
   workflow_dispatch:
 
 permissions:
