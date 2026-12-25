@@ -36,3 +36,7 @@ HTML landings:
 - App Store / Play install paths from this APT tree
 
 Canonical RAG target: `wwn-mcp/knowledge/wawona/repo-wawona-io-catalogs.md`.
+
+## Catalog load performance
+
+Fetch independent maintainer metadata and the current APT Packages file in parallel. Preserve validation, freshness and load-token checks; do not cache stale package data to hide network latency.
