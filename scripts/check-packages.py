@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gate for repo.wawona.io wasm + deb maintainers.
+"""Gate for repo.wawona.io packages and retained legacy metadata.
 
 Identity is a GitHub username. Display names are queried from
 api.github.com (never handwritten). Email lives in maintainers.json
@@ -478,64 +478,56 @@ def check_packages_index(roster: dict, resolved: dict) -> list[str]:
 
 
 def check_search_pages() -> list[str]:
+    """Enforce the current Sileo-only human catalog without weakening package checks."""
     errors: list[str] = []
     search = ROOT / "search" / "index.html"
     if not search.is_file():
         errors.append("search/index.html missing (human catalog lives at /search/)")
     else:
         text = search.read_text(encoding="utf-8")
-        if 'id="door-wasm"' not in text or 'id="door-deb"' not in text:
-            errors.append("search/index.html must offer separate Mode A wasm and Mode B deb doors")
-        if "Mode A" not in text:
-            errors.append("search/index.html must label Mode A wasm (App Store / Play)")
-        if "jailbreak" not in text.lower() or "Termux" not in text:
-            errors.append("search/index.html must name jailbreak APT and Termux as separate deb audiences")
+        if 'data-channel="deb"' not in text or 'name="channel" id="channel-hidden" value="deb"' not in text:
+            errors.append("search/index.html must select the Sileo deb catalog only")
+        if "jailbreak" not in text.lower() or "Mode B" not in text:
+            errors.append("search/index.html must describe jailbroken iOS Mode B packages")
+        if 'id="door-wasm"' in text or 'value="wasm"' in text or "channel=wasm" in text or "opensearch-wasm.xml" in text:
+            errors.append("search/index.html must not advertise the retired wasm catalog")
+        if re.search(r'type="radio"[^>]*name="channel"', text):
+            errors.append("search/index.html must not offer a channel chooser")
         if "Sileo / Termux" in text or "Sileo, then Irisin" in text:
             errors.append("search/index.html must not rank or lump iOS package managers in chooser copy")
-        if re.search(r'type="radio"[^>]*name="channel"[^>]*value=""', text):
-            errors.append("search/index.html must not offer a mixed All channel")
     js_path = ROOT / "search" / "catalog.js"
-    if js_path.is_file():
+    if not js_path.is_file():
+        errors.append("search/catalog.js missing")
+    else:
         js = js_path.read_text(encoding="utf-8")
+        if "const SILEO_ONLY = true;" not in js or "isIosJailbreakArch(pkg.architecture)" not in js:
+            errors.append("search/catalog.js must restrict results to jailbroken iOS debs")
         if "wasmPkgs, ...deb" in js or "[...wasmPkgs, ...debPkgs]" in js:
             errors.append("search/catalog.js must not concatenate wasm and deb into one results list")
-        if "not jailbreak" not in js.lower():
-            errors.append("search/catalog.js must say Termux is not jailbreak")
         if "rootless" not in js.lower() or "rootful" not in js.lower():
             errors.append("search/catalog.js must label iOS rootless and rootful architectures")
         if "Sileo / Termux" in js or "Sileo, then Irisin" in js:
             errors.append("search/catalog.js must not rank or lump iOS package managers in lane copy")
-    wasm_html = ROOT / "wasm" / "index.html"
-    if not wasm_html.is_file():
-        errors.append("wasm/index.html missing")
-    else:
-        text = wasm_html.read_text(encoding="utf-8")
-        if "/search/" not in text or "channel=wasm" not in text:
-            errors.append("wasm/index.html must redirect humans to /search/?channel=wasm")
-    if not (ROOT / "wasm" / "v1" / "index.json").is_file():
-        errors.append("wasm/v1/index.json must remain for wpm (do not redirect the machine API)")
-    deb_html = ROOT / "deb" / "index.html"
-    if not deb_html.is_file():
-        errors.append("deb/index.html missing")
-    else:
-        text = deb_html.read_text(encoding="utf-8")
-        if "/search/" not in text or "channel=deb" not in text:
-            errors.append("deb/index.html must redirect humans to /search/?channel=deb")
-    jail_html = ROOT / "jailbreak" / "index.html"
-    if not jail_html.is_file():
-        errors.append("jailbreak/index.html missing (human landing; APT stays at repo root)")
-    else:
-        text = jail_html.read_text(encoding="utf-8")
-        if "/search/" not in text or "channel=deb" not in text:
-            errors.append("jailbreak/index.html must redirect humans to /search/?channel=deb")
+    for alias in ("deb", "jailbreak", "termux", "wasm"):
+        alias_html = ROOT / alias / "index.html"
+        if not alias_html.is_file():
+            errors.append(f"{alias}/index.html missing (legacy human bookmark)")
+            continue
+        text = alias_html.read_text(encoding="utf-8")
+        if ('http-equiv="refresh" content="0;url=/search/"' not in text
+                or 'rel="canonical" href="https://repo.wawona.io/search/"' not in text
+                or 'location.replace("/search/"' not in text
+                or 'name="robots" content="noindex"' not in text
+                or "channel=wasm" in text or "channel=deb" in text):
+            errors.append(f"{alias}/index.html must redirect to the canonical Sileo search")
         if "https://repo.wawona.io/" not in text:
-            errors.append("jailbreak/index.html must point APT clients at https://repo.wawona.io/")
-        if "rootless" not in text.lower() or "rootful" not in text.lower():
-            errors.append("jailbreak/index.html must name iOS rootless and rootful")
-        if "irisin://repository/add" not in text:
-            errors.append("jailbreak/index.html must offer an Irisin add-repo URL")
-        if "Termux is not jailbreak" not in text and "not jailbreak" not in text.lower():
-            errors.append("jailbreak/index.html must say Termux is not jailbreak")
+            errors.append(f"{alias}/index.html must point APT clients at the repo root")
+        if alias in ("termux", "wasm") and not any(word in text.lower() for word in ("retired", "not hosted")):
+            errors.append(f"{alias}/index.html must explicitly identify the catalog as retired")
+    # The retained machine data remains subject to integrity checks until its
+    # deliberate removal. It is not a supported or advertised product channel.
+    if not (ROOT / "wasm" / "v1" / "index.json").is_file():
+        errors.append("Retained wasm/v1/index.json missing; remove legacy data only in a deliberate migration")
     home = ROOT / "index.html"
     if home.is_file():
         home_text = home.read_text(encoding="utf-8")
@@ -561,37 +553,30 @@ def check_search_pages() -> list[str]:
         errors.append("images/logo/cydia.png missing")
     if not (ROOT / "images" / "logo" / "irisin.png").is_file():
         errors.append("images/logo/irisin.png missing")
-    termux_html = ROOT / "termux" / "index.html"
-    if not termux_html.is_file():
-        errors.append("termux/index.html missing (sideloaded Android bookmark; not jailbreak)")
-    else:
-        text = termux_html.read_text(encoding="utf-8")
-        if "/search/" not in text or "channel=deb" not in text:
-            errors.append("termux/index.html must redirect humans to /search/?channel=deb")
-        if "not jailbreak" not in text.lower():
-            errors.append("termux/index.html must say Termux is not jailbreak")
-        if "not Play" not in text and "not Play Store" not in text:
-            errors.append("termux/index.html must say Termux debs are not Play Store")
     not_found = ROOT / "404.html"
     if not not_found.is_file():
         errors.append("404.html missing (GitHub Pages unknown-path landing)")
     else:
         text = not_found.read_text(encoding="utf-8")
-        if "/search/?channel=wasm" not in text or "/search/?channel=deb" not in text:
-            errors.append("404.html must link both catalog lanes")
-        if "/termux/" not in text:
-            errors.append("404.html must link Termux Android sideload debs")
+        if 'href="/search/"' not in text or not any(word in text.lower() for word in ("jailbreak", "jailbroken")):
+            errors.append("404.html must link the supported Sileo jailbreak catalog")
+        if any(unsupported in text for unsupported in ("channel=wasm", "/wasm/v1", 'href="/termux/"')):
+            errors.append("404.html must not advertise retired catalogs")
     for name in ("opensearch.xml", "opensearch-wasm.xml", "opensearch-deb.xml"):
         path = ROOT / "search" / name
         if not path.is_file():
             errors.append(f"search/{name} missing")
+            continue
+        text = path.read_text(encoding="utf-8")
+        if "https://repo.wawona.io/search/?query={searchTerms}" not in text or "channel=wasm" in text or "Sileo" not in text:
+            errors.append(f"search/{name} must describe and search Sileo packages only")
     setup = ROOT / "setup.sh"
     if setup.is_file():
         text = setup.read_text(encoding="utf-8")
         if "wwn-apt" in text:
             errors.append("setup.sh must not mention retired wwn-apt")
-        if "wasm/v1" not in text and "wpm" not in text:
-            errors.append("setup.sh must say store Wawona uses wpm / wasm/v1")
+        if 'if [ "$OS_TYPE" = "Android" ]' not in text or "Termux / Android is not supported" not in text or "Jailbroken iOS only" not in text:
+            errors.append("setup.sh must reject Android and identify jailbroken iOS as its supported audience")
     return errors
 
 
