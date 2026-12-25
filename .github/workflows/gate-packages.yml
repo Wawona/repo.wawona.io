@@ -25,6 +25,8 @@ jobs:
       - name: Query GitHub and check packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/check-packages.py
+        run: |
+          python3 scripts/test-search-gate.py
+          python3 scripts/check-packages.py
       - name: Wayland packages use ndkLibs
         run: python3 scripts/check-wayland-ndk-imports.py
