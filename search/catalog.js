@@ -786,11 +786,13 @@
         }
         if (loadedLane === lane && packages.length) return;
         const token = (loadToken += 1);
-        await loadPeople();
         if (lane === "wasm") {
             throw new Error("wasm catalog retired on this host");
         }
-        const packagesRes = await fetch(PACKAGES_URL, { cache: "no-cache" });
+        const [packagesRes] = await Promise.all([
+            fetch(PACKAGES_URL, { cache: "no-cache" }),
+            loadPeople(),
+        ]);
         if (!packagesRes.ok) throw new Error(`${PACKAGES_URL} HTTP ${packagesRes.status}`);
         if (token !== loadToken) return;
         packages = parsePackages(await packagesRes.text()).filter((pkg) =>
